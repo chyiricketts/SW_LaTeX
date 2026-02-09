@@ -1,0 +1,548 @@
+\documentclass[12pt]{article}
+
+% Packages
+\usepackage{indentfirst}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+% Title information
+\title{Signature Work as a LaTeX Document}
+\author{Chyi Ricketts}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+To practice using LaTeX document format. This is unfinished as it is tedious and the \
+citations are not as easily transferrable. I think I get the gist though.
+
+Understanding now that the convention is not to paste the text in the main document, 
+but to create folders containing .tex files with only the document text. 
+That can be then linked to the main .tex file. This is exemplified in the 
+Duke ETD LaTeX template. 
+
+\newpage
+
+\vspace*{5em}
+\begin{center}
+    \section*{INTEGRATING SEGMENTATION SOFTWARE AND BLIP-2 FOR AUTOMATED 
+    CELLULAR DATA ANALYSIS IN A WEB-BASED APPLICATION}
+    by
+    \vspace{2em}
+
+    Chyi Ricketts
+    \vspace{5em}
+
+    Signature Work, in partial fulfillment of the 
+    
+    Duke Kunshan University Undergraduate Degree Program
+    \vspace{4em}
+
+    \textit{March 9th, 2025}
+    \vspace{4em}
+
+    Signature Work Program
+    \vspace{1em}
+
+    Duke Kunshan University
+\end{center}
+\vspace{10em}
+
+\textbf{APPROVALS}
+\vspace{2em}
+\hrule
+\vspace{1em}
+Mentor: Linfeng Huang, Division of Natural and Applied Sciences
+\vspace{1em}
+\hrule
+\newpage
+
+
+\tableofcontents
+
+\newpage
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+This study focuses on optimizing the efficiency of image analysis in scientific research
+through three main deliverables: an assessment of existing cellular segmentation software, an
+original web-based application for segmentation visualization, and a fine-tuned vision language
+model, BLIP-2. Several segmentation software were assessed through a benchmark analysis of
+segmentation accuracy following a literature review and a qualitative analysis to ultimately select
+Cellpose for integration with the web-based application. This user-friendly web graphical user
+interface (GUI) responds to user input to view image files by selecting pre-identified regions of
+interest (ROI) and corresponding extraction of features. This study establishes a recommended
+pipeline for segmenting masks with Cellpose for pixel-wise, accurate segmentation and
+highlighting ROIs with tools provided by the web-application. The fine-tuned BLIP-2 model
+utilizes its multimodal translational capabilities to enable subsequent automated captioning on a
+large set of images. This transformation into language data will allow any large language model
+(LLM) to identify patterns within the image set. This comprehensive pipeline traces the
+transformation of raw image data into processed language formats, leveraging the strengths of
+deep learning algorithms. This will provide biological research scientists with an efficient method
+for identifying trends in complex datasets without the need of unpacking data with complex
+software coding.
+
+\vspace{2em}
+\textbf{Keywords:}
+Cellular Segmentation, Deep Learning, Data Visualization, Image Analysis, Web Application
+\newpage
+
+
+\section*{Acknowledgments}
+\addcontentsline{toc}{section}{Acknowledgments}
+Special thanks to Professor Linfeng Huang and the Wang Cai Biochemistry Lab at DKU for their
+mentoring and resources throughout this project. Also, thank you to the Summer Research Scholars
+(SRS) program for providing a wonderful learning opportunity. Lastly, thank you to DKU
+Undergraduate Studies
+\newpage
+
+\section*{List of Figures}
+\addcontentsline{toc}{section}{List of Figures}
+\begin{description}
+    \item Figure 1: Thresholding and Watershed
+    \item Figure 2: Image Pre-Processing with Gaussian Blur
+    \item Figure 3: Shallow and Deep Learning Annotations
+    \item Figure 4: Comparison of Segmentation Results
+    \item Figure 5: Manual Feature Selection in Ilastik
+    \item Figure 6: Diameteres as a Varied Parameter in Cellpose
+    \item Figure 7: Impact of Fine-tune Training in Cellpose
+    \item Figure 8: Visualization Tool in Jupyter Notebook
+    \item Figure 9: User-input Web Application
+    \item Figure 10: Image Analysis Pipeline Flowchart
+\end{description}
+\newpage
+
+
+\section*{List of Tables}
+\addcontentsline{toc}{section}{List of Tables}
+\begin{description}
+    \item Table 1: Qualitative Cell Segmentation Software Comparison
+    \item Table 2: F1 Scoring on Selected Models
+\end{description}
+\newpage
+
+\section{Introduction}
+Most people rely heavily on their vision to interact with and understand the world. In
+scientific research, complex data can be made more accessible and intuitive by visual
+representation. In this way, it can improve comprehension and serve as a powerful tool that allows
+reasoning about processes by observing their occurrence or effects. In biological research, for
+example, where many processes are occurring at a molecular level, visualization becomes crucial.
+One of the most foundational forms of visual data acquisition in biological research is the use of
+biomarkers and microscopy to illuminate targeted regions within a sample1. A wide range of
+techniques for biomarkers, including fluorescent dyes, fluorescent probes2, or fluorophores, can
+be directly stained onto the sample, selectively bound through the use of antibody-antigen
+interactions, or have been genetically modified to be produced by the cell itself 3. This highly
+versatile tool can be applied anywhere from fundamental biological processes to specific
+interactions within cellular dynamics to personalized medicine and more.
+
+\subsection*{Microscopy and Computational Techniques}
+With the widespread use of biomarkers comes the necessity to develop microscopy
+technology to visualize increasingly complex images, and without fail, microscopy has advanced
+at an incredible rate within the past few decades, enabling accessible high-resolution imaging and
+live tracking of markers within living cells4. Additionally, the range of available microscopy
+options has expanded. For example, the visual characteristics of the same sample can vary
+significantly when prepared and imaged through a confocal microscope versus a transmission
+electron microscope (TEM).
+
+As the technology for biological research has rapidly developed, today’s research scientists
+can easily obtain thousands of high-quality images within a few hours using automated screening
+machines, some even utilizing AI in the process. Extracting these complex and rich datasets has
+become extremely time-consuming, requiring experts to look through each image, either annotating 
+the individual elements or picking out trends to understand the significance of an
+overflow of visual data. To relieve the bottleneck that has fallen onto data processing, the number
+of automated image analysis pipelines has surged dramatically, releasing programs and software
+from simple image editing to deep learning models requiring dedicated GPUs. Today,
+bioinformatics and computational biology, the study of creating algorithms and software to process
+high amounts of nucleotide, protein, visual, and other data, form their own field within the larger
+context of scientific research.
+
+\subsection*{Introduction to Cellular Segmentation}
+While computational techniques in biology encompass a wide range, cellular
+segmentation retains a crucial role in image analysis. Cellular segmentation, a facet of image
+segmentation, is the process of sorting pixels into various groups, commonly referred to as
+regions of interest (ROIs) in scientific terminology5. This technique is currently seen being used
+in various fields such as self-driving vehicle vision6 and medical imaging analysis7. The first
+hurdle to overcome when segmenting any image with computational techniques for any field is
+to allow the computer to identify the ROI8. While it may sound simple, especially with a trained
+eye, the process of partitioning a digital image into individually labeled pixels to differentiate
+objects, boundaries, and background noise can be tricky, as it is a problem that is still being
+refined today. This process, known as segmentation, allows the computer to isolate instances of
+an object to analyze, for instance, the size, shape, or other identifying characteristics. In recent
+decades, cellular segmentation has evolved drastically from human annotation to simple
+techniques, and more recently, to machine learning; in just the past few years, deep learning has
+continued to transform the field. The following literature review will provide a comprehensive
+background on the growth of cellular segmentation over the years and its consistent contribution
+to bioimage analysis.
+
+\subsection*{Classical Segmentation Algorithms}
+The most fundamental method of automatic segmentation, thresholding, involves
+separating pixels into foreground and background by intensity. Figure 1 shows the basic
+application of Otsu’s method9 and the Watershed algorithm10,11. Otsu’s method is a global
+thresholding method that calculates the optimal single-intensity threshold to separate pixels into
+either foreground or background. It uses an equation that exhaustively searches for the threshold
+that minimizes the intra-class variance. This method works best with spaced-out data of a bimodal
+nature, visualized as a histogram with two intense peaks, to isolate ROIs. Plenty of methods rely
+on this determined threshold for further processing. For example, combining Otsu’s method with
+the Watershed algorithm can take the binary segmentation results from Otsu’s method and classify
+the pixels of individual cells into separate classes, significantly improving results on clustered cells
+or cells with overlapping borders. The Watershed algorithm, named after its function of treating
+an image as a topographical map of intensity and ‘flooding’ the area, can separate the boundaries
+between cells by splitting the local maxima. It is important to note that cells with overlapping
+borders are not able to be uniquely identified as individual cells with Otsu’s method and seen as
+one ‘conjoined’ cell, shown with red arrows in Figure 1. While the Watershed algorithm can
+differentiate cells, it is highly reliant on data presenting a consistent gradient toward its borders
+and fails to properly segment cells with uncertain borders. Its computational speed and simplicity
+make it ideal for data like nuclei segmentation in fluorescence microscopy images.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.5\textwidth]{figure1.png}
+  \caption{Comparison of Otu’s method for thresholding and the watershed algorithm on hoechst 33342
+    (ThermoFisher, H3570) stained, clustered Hela cells. Red arrows indicate cells labeled as 1 ROI with Out’s method
+    and multiple ROIs with the Watershed Algorithm. Figure made with ImageJ}
+\end{figure}
+
+As with Otsu’s method, the Watershed algorithm is not ideal for images with similar grey
+means with varying textures such as images with a large amount of noise. A wide variety of
+traditional image editing techniques can assist in reducing the impact of additional noise in images
+through pre-processing. ImageJ12,13, also known as Fiji14, has been a staple in scientific image
+analysis for decades since its development as NIH Image in 1987. By specializing in traditional
+forms of image analysis, it remains one of the most widely used tools, offering essential features
+such as pixel measurements, color scaling, and image cropping. These simple tools will always
+remain integral to image analysis pipelines along with various scientific operations for pre-
+processing of images, including Gaussian blur, Hessian matrix, edge smoothing, and a wide range
+of noise reduction and diffusion filtering techniques. These pre-processing techniques can assist
+in reducing the impact of additional noise in images to enhance the capabilities of algorithms such
+as Watershed. For example, Gaussian blur15 is an image-blurring filter typically applied in two
+dimensions to produce a surface where the original points become contours of its immediate
+concentric circle. While it reduces noise, blurring also diminishes image details, which may hinder
+certain image processing tasks and feature extraction. Still, Gaussian blurs, when used in the
+appropriate context, have proved to increase the effectiveness of computer vision programs14 and
+are commonly used as a pre-processing measure in many image analysis contexts, especially
+segmentation (Figure 2). ImageJ additionally offers easily accessible plug-ins for Otsu’s and other
+methods of thresholding, the Watershed algorithm, and more complex segmentation techniques.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.5\textwidth]{figure2.png}
+  \caption{The effects of Gaussian blur on cellular segmentation on Fibroblasts stained with Alexa Fluor 594
+and Alexa Fluor 488 (https://www.cellimagelibrary.org/images/248). Figure made with ImageJ
+}
+\end{figure}
+
+
+Even with pre-processing strategies, challenges of overfitting, variation, and time
+consumption challenge the efficiency of cellular segmentation and requires the development of
+more effective tools. Luckily, the scientific community has taken great strides to aid the
+advancement of image analysis by providing resources and opportunities to researchers
+worldwide. One of the most innovative efforts in the field is the Grand Challenges in Bioimage
+Analysis16. This initiative provides a dataset, typically with a set of ground truth values, released
+to the public to analyze with their own methods. The most effective methods are ranked and
+published. These types of events not only encourage participation and innovation but also allow
+for collaboration and transparency to learn from one another.
+
+\subsection*{Machine Learning Cell Segmentation Software}
+The past couple of years have featured a domination of machine learning (ML) and deep
+learning (DL) based algorithms, which are proving to be increasingly more accurate and
+accessible. Artificial intelligence (AI) is a broad term that encompasses machine learning and deep
+learning. AI has started to flood our daily lives, changing elements from how we work to how we
+communicate. While colloquial uses of artificial intelligence are thrown around, it is often used
+interchangeably with machine learning and deep learning, causing confusion. Essentially, the
+umbrella term of AI refers to the ability of machines to mimic human learning and intelligence.
+Within AI, ML refers to the ability to analyze input data to recognize patterns, often optimizing
+the processes to replicate that output data. In this paper, deep learning is defined as a subset of
+machine learning that relies on neural networks to make decisions in a logical fashion.
+
+
+ML dates back to the mid-20th century, but roots in practical algorithms only took hold in
+the 1980s and 1990s with developments such as support vector machines and ensemble methods.
+In 2001, a commonly used machine learning technique called Random Forest17 had a great impact
+on cellular segmentation. It works by creating a multitude of random decision trees through
+training data. This data goes through randomized sampling of datasets, called bootstrapping, and
+randomizing selection of features, known as feature selection. These processes allow a smaller
+quantity of training data to be less sensitized to the training data and thereby generalized for testing
+data. This collection of random decision trees ultimately learns scattered portions of the training
+data and stores data about its pattern to filter testing data and aggregate each tree’s output to make
+decisions about its features, such as segmentation.
+
+
+Illastik18 is an example of software utilizing ML Random Forest for cellular segmentation.
+Instead of relying on neural networks, it builds an optimized path through bootstrapping and
+feature selection to predict the boundaries of an object. This method within Ilastik aims to alleviate
+some of the time-consuming processes of annotating truth data for deep learning algorithms by
+featuring interactive training of simply drawing on annotations over a portion of pixels within two
+or more different groupings, or ‘shallow learning’19,20. When employing this training data, only
+labeled pixels are considered. At the same time, the rest are ignored, greatly contrasting the
+annotations required for deep learning truth values in which every pixel must belong to a given
+class (Figure 3). Random forest, as well as other shallow learning techniques, will randomize and
+build pattern pathways based off the limited training data to reverse engineer the optimal
+computational pathway to arrive at the corresponding segmentation.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.5\textwidth]{figure3.png}
+  \caption{Illustrating the difference between shallow learning and deep learning labels
+(a) Raw image, (b) Shallow learning labels prepared in Ilastik, (c) Deep learning labels prepared in
+Cellpose on a serially sectioned contracted Vorticella convallaria cell taken on a Transmission Electron
+Microscope (TEM) from the Public Domain of cellimagelibrary.org
+}
+\end{figure}
+
+\subsection*{Deep Learning Cell Segmentation Software}
+Deep learning neural networks come in basic building blocks of nodes, layers, and
+weights/biases to form a variety of neural network types, including the more well-known
+convolutional neural network (CNN), dense/fully connected neural networks (DNN), and many
+more. Combinations of neural network layers are optimized for different tasks and can vary by
+field. The use of neural networks generally outperforms ML techniques when set up with optimal
+structural architecture and training. Though, DL algorithms require a far larger and more precise
+set of data annotations, where every pixel is labeled with a group (Figure 3). This process can be
+extremely tedious and time-consuming as it requires the user to carefully trace the borders of
+hundreds or thousands of cells or nuclei before the model becomes usable. Typically, DL models
+require millions to billions of data points to learn complex patterns. For example, GPT-4 uses over
+300 Billion text tokens, or snippets of text.
+
+Several popular DL cellular segmentation software today revolves around a U-Net22
+framework such as Cellpose23 and StarDist. The release of U-Net in 2015 was monumental for
+the application of image processing. It featured a U-shaped encoder and decoder made fully with
+convolutional neural network (CNN) layers. U-Net uses an encoder that receives an image and
+reduces the information by half while doubling the channels for each layer to produce a decoded,
+informational version of the image. Afterward, it passes through a decoder that, inversely, reduces
+the channels by half while doubling the information passed by skip connections that link the
+decoder. It can produce significantly more accurate results with a smaller testing dataset and deal
+with more complex shapes than other methods. For instance, Cellpose is only trained on around
+70,000 segmented cells and only recommends an additional 250 labeled images to induce effective
+fine-tuning.
+
+Cellpose was published as a generalist cellular segmentation algorithm with the aim of
+using its pre-trained models to segment cell boundaries and nuclei of all shapes and sizes. Using a
+Convolutional Neural Network (CNN) with a U-Net architecture, it can overcome images with
+more noise or poor lighting with the addition of pre-processing and other features. While the base
+models have been trained on a diverse range of images, it includes an interactive feature to solidify
+its accreditation as a generalist algorithm by allowing a researcher to expand the original training
+set to create models that are more specialized for their specific needs.
+
+StarDist24 took a very interesting approach to the difficulty of recognizing all cells within
+the wide range of microscopy images. It focuses on segmentation with the basis of star-convex
+polygons, meaning a shape where all the edges may be ‘seen’ or connected linearly to any point
+within the shape. This blob-like shape restriction includes most, if not all, cell shapes, which help
+filter out noise or unrelated artifacts. StarDist outputs a distance transform map and a probability
+map for each pixel. When encountering overlapping cell masks, the outcome with the highest
+probability is kept, greatly increasing the program's ability to identify adjacent cells accurately.
+StarDist operates as a python package that can be imported, and its model is designed to be directly
+used through python IDEs (Integrated Development Environment). Many have recognized the
+difficulty of requiring biological scientists to integrate coding into their image analysis pathways
+since most have little expertise in that field. To account for this, several graphical user interfaces
+(GUIs) have been released to provide platforms to access these computationally heavy software.
+For example, QuPath25 provides a platform for several of the aforementioned software and
+specializes in histology samples. Other platforms, including Icy26 and CellProfiler27, often
+integrate other useful tools, such as cell tracking and batch processing, in addition to the integration
+of StarDist and Cellpose models. These platforms can be extremely useful in increasing the
+accessibility of computational methods and are being continuously updated with collaborative
+plugins.
+
+Unlike Cellpose and StarDist, DeepCell28 is a web-based interface, allowing researchers to
+access it more easily without downloading heavy software. DeepCell focuses on multi-class
+segmentation and excels at segmenting dense, clustered cells in both fluorescence images by using
+a modified watershed algorithm called DeepWatershed to create and learn from boundary
+probability maps. The difficulty of these three deep learning programs is that they require a certain
+amount of coding knowledge to either use the interface or process the data it outputs.
+
+\subsection*{Additional Segmentation and DL Models}
+Segmentation is applied in many fields outside of biological data and there are many
+alternative platforms for general segmentation. Segment Anything30 (SAM) is a foundation model
+for image segmentation developed by Meta AI. As its name suggests, SAM is designed to segment
+all sorts of images without task-specific fine-tuning, known as zero-shot generalization. Unlike the
+cellular segmentation specialized models, SAM accepts user prompts such as points and bounding
+boxes to guide segmentation. SAM’s strength comes from combining deep learning techniques,
+including a vision transformer (ViT) and multi-layer perceptron (MLPs), to understand spatial
+relationships within images and convert user inputs into embeddable information. Its adaptability
+makes it applicable as a base model to many fields requiring image analysis, such as medical
+imagining analysis, cellular segmentation, object tracking in self-driving vehicles, and more.
+
+For more general ML and DL, a company called Hugging Face provides a repository of
+thousands of open-source models, including Random Forest, GPT-based, BERT-based, Vision
+Transformers (ViT), SAM ,and many more. It works directly through a Python library, which can
+be easily accessed through any integrated development environment (IDE). Additionally, they
+provide tools that can be directly used to train and fine-tune their models with any compatible data.
+
+\subsection*{Challenges with DL Segmentation}
+As more labs are adopting DL software into their image processing pipelines, they face
+challenges in balancing the time required for annotating training data and customizing parameters
+with potential accuracy. With image analysis workflows becoming increasingly complex, research
+scientists without a software engineering background find it increasingly difficult to understand
+how their data is processed and interpreted even with GUIs. These programs typically offer custom
+calibration of hundreds of parameters for each image, most of which are difficult to grasp the direct
+consequences of. Even more so, many parameters are hidden within the algorithm itself, allowing
+the computer to automate decision-making through convolutional filters. These models also
+require meticulous hand annotation to provide a large set of training data with predetermined
+classes of every pixel. This ground truth data must be expertly annotated, requiring huge amounts
+of time before a model dissects your labels and can accurately segment your targeted specimen.
+
+Additionally, a challenge that often arises when training DL models is the risk of
+overfitting, especially when specialized image types dominate the labeled data. Overfitting in DL
+models occurs when a model performs well on the training data but poorly on unseen data as a
+direct result of manually labeled ground truth values being highly saturated with specific image
+types. The models will memorize patterns in the training data that may not be immediately
+apparent, essentially leading the model to learn shortcuts rather than genuine patterns. To avoid
+this, the model should be trained on a varied set of data.
+
+Other publicly accessible resources that follow a similar sentiment to Grand Challenges
+aid in these challenges. Bioimage.io32 is a community-driven platform designed for sharing and
+accessing pre-trained deep-learning models for bioimage analysis on new and existing platforms.
+Sharing pre-trained models is an invaluable resource that can increase the accuracy of output data
+and save valuable time. This method, also known as transfer learning, is important for the
+cumulative learning of deep learning models.
+
+\subsection*{Study Motivation}
+This project aims to streamline the process of segmentation and post-segmentation
+analysis. First, by analyzing the strengths of existing cellular segmentation programs through a
+quantitative benchmark analysis. Second, by creating an external web application to more
+efficiently view and interpret complex image data without requiring additional software coding
+skills. Ultimately, the goal is to provide a more accessible and time-efficient method for scientists
+to extract meaningful insights from large-scale image datasets, thereby alleviating the strain of
+tedious research processes.
+\newpage
+
+
+\section{Materials and Methods}
+\newpage
+
+\section{Results}
+A literature review was first conducted on several of the available software and evaluated
+based on qualitative analysis to narrow down the selection for a deeper quantitative benchmarking.
+In Table 1, the most popular software are summarized based on a literature review and simple
+analysis. Categorizing the software by year released, algorithm type (traditional, ML, and DL),
+inclusion of pre-trained models and self-trained models, and features.
+\begin{table}[p]
+\centering
+\caption{Qualitative assessment of 8 available segmentation platforms}
+\label{tab:software-comparison}
+
+\begin{tabularx}{\textwidth}{X c X X X X X}
+\toprule
+Software & Year & Algorithm Type & Open Source & Pre-trained Models & Self-trained Models & Features \\
+\midrule
+Fiji/ImageJ & 1987 & Traditional (thresholding, watershed, etc.) & Yes & No & No & Classical segmentation with extensible plugins \\
+CellProfiler & 2005 & Traditional and ML & Yes & No & Yes & High-throughput batch processing and modular workflows \\
+Ilastik & 2011 & ML (Random Forest) & Yes & No & Yes & Interactive pixel classification and object segmentation \\
+Aivia & 2015 & DL with AI assistance & No & Yes & Yes & Advanced 3D segmentation, tracking, and visualization \\
+DeepCell & 2017 & DL using U-Net (CNN-based) & Yes & Yes & Yes & Pretrained models for nuclear and cell segmentation \\
+StarDist & 2018 & DL using U-Net (star-convex polygons) & Yes & Yes & Yes & Optimized for star-convex objects \\
+Cellpose & 2020 & DL using U-Net (flow-based CNN) & Yes & Yes & Yes & Pretrained models scalable across different cell types \\
+Segment Anything & 2023 & ViT with promptable deep learning & Yes & Yes & No & Foundation model for general object segmentation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The available cellular segmentation software ranges from traditional segmentation to ML
+and DL techniques. The specific types of algorithms used by each software are detailed in Table
+1, but many also offer additional tools in the form of wrappers and plug-ins that keep them relevant
+and applicable to a wide range of research. Many of these plug-ins are developed with the help of
+independent developers and contributors who expand on existing software by adding desired
+features, a process made possible by open-source accessibility. These developments expand on the
+available bank of tools for all researchers which aids in the general advancement of the field.
+Amongst the software analyzed, only Aivia is closed source since it is only available as a
+commercial product. According to its description, it utilizes AI, including deep learning-based
+segmentation, to track and segment objects with a machine learning pipeline, but the exact
+algorithms are not disclosed.
+
+\subsection*{Accuracy Benchmarking of Segmentation Software}
+When selecting software to move into quantitative analysis, a diversity of algorithms was
+considered, along with differences in the availability of pre- and self- trained models and
+specialized features. The three selected software, Ilastik, Cellpose, and SAM, represent ML
+techniques, DL CNNs optimized for generalization of cell images, and a zero-shot generalization
+model built for any image.
+
+A qualitative benchmark analysis on segmentation accuracy was carried out using two sets
+of 49 images, groups 2 and 4, with varying combinations of fluorescent staining (see Methods for
+more detail). Ilastik does not provide pre-trained nuclei models; therefore, the segmented cells
+were analyzed with Ilastik’s pixel classification workflow using automatic feature selection
+amongst available options with Color/Intensity, Edge, and Texture. Each of the two batches of
+images was trained on the first image of the set, with the rest processed with batch selection. Pre-
+trained models were used for the quantification of Cellpose. Specifically, Cellpose’s ‘nuclei’
+model was used directly for the pre-trained model and used as a base for the fine-tuned model. The
+fine-tuned model was trained with an additional two sets of 49 images, groups 3 and 5 (see
+Methods for more detail). Parameters were set to a general default with diameters automatically
+estimated, channels as greyscale, flow threshold, cell probability threshold, and minimum size as
+factory settings. Conversely, SAM is a base model for segmentation and was not trained
+specifically for these images, only the pre-train vit-h model was used with SAM’s Automatic Mask
+Generator. Table 2 summarizes the data for the quantitative comparison of these three software:
+Ilastik, SAM, and Cellpose.
+\newpage
+
+\begin{table}[h]
+\centering
+\caption{F1 scoring on pre-trained and self-trained models for three segmentation software tools}
+\label{tab:f1-scores}
+
+\begin{tabularx}{\textwidth}{X X X X}
+\toprule
+ & \textbf{Ilastik} & \textbf{Cellpose} & \textbf{Segment Anything (SAM)} \\
+\midrule
+Algorithm Type & ML (Random Forest) & DL using U-Net (flow-based CNN) & ViT with promptable deep learning \\
+Ease of Use & Easy & Medium & Difficult \\
+GUI & Yes & Yes & No \\
+F1 score with pre-trained model & N/A & 0.67826 & 0.7379 \\
+F1 score with fine-tuned model & 0.7708 & N/A \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The F1 score is calculated using pixel-wise data, comparing the hand-annotated truth masks
+to the predicted masks of each software. Figure 4 shows a preview of one of the images annotated
+across each of the three software. ROIs identified in Ilastik are generally accurate with an F1 score
+of 0.7708; however, it overestimates the boundaries resulting in segmented masks that are larger
+than the expected truth masks. Cellpose produces masks that closely align to the ground truth
+masks. Even though individual masks yield a higher F1 score, crucial masks around the borders of
+the image are missing, averaging to an F1 score of 0.8773. The SAM model performs accurately
+but adds unnecessary additional masks in some locations, leading to an average F1 score of 0.7379.
+\newpage
+
+\section{Discussion}
+\newpage
+
+\section{Conclusions}
+\newpage
+
+
+\section{Resources}
+For the latex document 
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.5\textwidth]{example-image}
+  \caption{An example figure}
+  \label{fig:example}
+\end{figure}
+
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{l c c}
+    \toprule
+    Software & Year & Open Source \\
+    \midrule
+    Fiji/ImageJ & 1987 & Yes \\
+    CellProfiler & 2005 & Yes \\
+    Ilastik & 2011 & Yes \\
+    \bottomrule
+  \end{tabular}
+  \caption{Example table}
+  \label{tab:example}
+\end{table}
+\newpage
+
+\section{References}
+\newpage
+
+\section{Additional Material}
+\subsection{Appendix A}
+\subsection{Appendix B}
+
+
+\end{document}
